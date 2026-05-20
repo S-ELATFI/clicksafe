@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClickSafe 2026 — Un clic, zéro risque</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050b14;
+    --surface: #0a1628;
+    --card: #0e1e35;
+    --accent: #00e5ff;
+    --accent2: #7b2fff;
+    --accent3: #ff3c6e;
+    --text: #e8f0fe;
+    --muted: #6b8aad;
+    --border: rgba(0,229,255,0.12);
+    --glow: 0 0 40px rgba(0,229,255,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 10000;
+    transition: transform 0.1s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(0,229,255,0.5);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.18s ease, width 0.2s, height 0.2s;
+  }
+
+  /* GRID BG */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NOISE OVERLAY */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4rem 4rem;
+    background: rgba(5,11,20,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent3); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.25s;
+    font-weight: 500;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-cta {
+    padding: 0.55rem 1.4rem;
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    color: var(--accent) !important;
+    border-radius: 4px;
+    transition: background 0.25s, color 0.25s !important;
+  }
+  .nav-cta:hover { background: var(--accent) !important; color: var(--bg) !important; }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .orb1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(123,47,255,0.3), transparent 70%);
+    top: 10%; left: 5%;
+    animation: orbFloat1 8s ease-in-out infinite;
+  }
+  .orb2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,229,255,0.2), transparent 70%);
+    bottom: 15%; right: 10%;
+    animation: orbFloat2 10s ease-in-out infinite;
+  }
+  .orb3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(255,60,110,0.15), transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: orbFloat3 12s ease-in-out infinite;
+  }
+
+  @keyframes orbFloat1 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(40px, 30px); }
+  }
+  @keyframes orbFloat2 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-30px, -40px); }
+  }
+  @keyframes orbFloat3 {
+    0%, 100% { transform: translate(-50%, -50%); }
+    50% { transform: translate(-45%, -55%); }
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s 0.2s both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+    animation: fadeUp 0.8s 0.4s both;
+  }
+  .hero-title .line1 { display: block; }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-slogan {
+    font-size: 1.2rem;
+    color: var(--muted);
+    font-style: italic;
+    letter-spacing: 0.05em;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.8s 0.6s both;
+  }
+  .hero-slogan strong {
+    color: var(--accent3);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .hero-date {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3rem;
+    animation: fadeUp 0.8s 0.7s both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.9s both;
+  }
+
+  .btn-primary {
+    padding: 0.9rem 2.2rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 30px rgba(0,229,255,0.2);
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 40px rgba(0,229,255,0.35);
+  }
+
+  .btn-secondary {
+    padding: 0.9rem 2.2rem;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: none;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    animation: fadeUp 1s 1.2s both;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollDown 2s ease-in-out infinite;
+  }
+  @keyframes scrollDown {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* STATS BAR */
+  #stats {
+    padding: 3rem 4rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+
+  .stat-item {
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .stat-item.visible { opacity: 1; transform: translateY(0); }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-top: 0.3rem;
+  }
+
+  /* ABOUT */
+  #about {
+    padding: 8rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-left: 3px solid var(--accent);
+    padding-left: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 2rem;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .about-text p {
+    color: var(--muted);
+    line-height: 1.9;
+    margin-bottom: 1.2rem;
+    font-size: 1rem;
+  }
+  .about-text p strong { color: var(--text); font-weight: 500; }
+
+  .about-visual {
+    position: relative;
+    height: 380px;
+  }
+
+  .shield-container {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .shield-svg {
+    width: 220px;
+    animation: shieldFloat 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(0,229,255,0.4));
+  }
+  @keyframes shieldFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  .orbit-ring {
+    position: absolute;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .ring1 { width: 280px; height: 280px; animation: spin 20s linear infinite; }
+  .ring2 { width: 360px; height: 360px; animation: spin 28s linear infinite reverse; }
+
+  .orbit-dot {
+    position: absolute;
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 15px var(--accent);
+  }
+  .orbit-dot2 { background: var(--accent3); box-shadow: 0 0 15px var(--accent3); }
+
+  @keyframes spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  /* PLANNING */
+  #planning {
+    padding: 8rem 4rem;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #planning::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(123,47,255,0.12), transparent 70%);
+    pointer-events: none;
+  }
+
+  .planning-header {
+    max-width: 1200px;
+    margin: 0 auto 5rem;
+  }
+
+  .timeline {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 120px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--accent), var(--accent2), var(--accent3), transparent);
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 3rem;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: opacity 0.6s, transform 0.6s;
+    position: relative;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+
+  .timeline-time {
+    text-align: right;
+    padding-top: 1.2rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: 113px;
+    top: 1.3rem;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 15px var(--accent);
+    z-index: 1;
+  }
+
+  .timeline-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.8rem;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    cursor: default;
+  }
+  .timeline-card:hover {
+    border-color: rgba(0,229,255,0.3);
+    transform: translateX(6px);
+    box-shadow: 0 4px 30px rgba(0,229,255,0.08);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .card-desc {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    margin-top: 0.7rem;
+  }
+
+  /* color themes for cards */
+  .t-blue { border-left: 3px solid var(--accent); }
+  .t-purple { border-left: 3px solid var(--accent2); }
+  .t-pink { border-left: 3px solid var(--accent3); }
+  .t-green { border-left: 3px solid #00e6a0; }
+
+  .icon-blue { background: rgba(0,229,255,0.1); }
+  .icon-purple { background: rgba(123,47,255,0.1); }
+  .icon-pink { background: rgba(255,60,110,0.1); }
+  .icon-green { background: rgba(0,230,160,0.1); }
+
+  .tag-blue { background: rgba(0,229,255,0.1); color: var(--accent); }
+  .tag-purple { background: rgba(123,47,255,0.1); color: var(--accent2); }
+  .tag-pink { background: rgba(255,60,110,0.1); color: var(--accent3); }
+  .tag-green { background: rgba(0,230,160,0.1); color: #00e6a0; }
+
+  /* SPEAKERS */
+  #intervenants {
+    padding: 8rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .speakers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .speaker-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  .speaker-card.visible { opacity: 1; transform: translateY(0); }
+  .speaker-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(0,229,255,0.08);
+    border-color: rgba(0,229,255,0.2);
+  }
+
+  .speaker-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+    color: var(--bg);
+    position: relative;
+  }
+  .speaker-avatar::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    z-index: -1;
+  }
+
+  .speaker-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .speaker-role {
+    font-size: 0.82rem;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+
+  .speaker-org {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  /* THEMES */
+  #themes {
+    padding: 8rem 4rem;
+    background: var(--surface);
+  }
+
+  .themes-inner { max-width: 1200px; margin: 0 auto; }
+
+  .themes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .theme-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    transition: transform 0.3s, border-color 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .theme-card.visible { opacity: 1; transform: translateY(0); }
+  .theme-card:hover { transform: translateY(-4px); border-color: rgba(0,229,255,0.2); }
+
+  .theme-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+    opacity: 0.15;
+    flex-shrink: 0;
+  }
+
+  .theme-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .theme-desc {
+    font-size: 0.87rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* INSCRIPTION */
+  #inscription {
+    padding: 8rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .form-wrapper {
+    max-width: 560px;
+    margin: 3rem auto 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.2rem;
+    text-align: left;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .form-input, .form-select {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    cursor: none;
+  }
+  .form-input:focus, .form-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.08);
+  }
+
+  .form-select option { background: var(--card); }
+
+  .form-submit {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 0.5rem;
+  }
+  .form-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,229,255,0.3);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 4rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+  .footer-logo span { color: var(--accent3); }
+
+  .footer-copy {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.82rem;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* GLITCH EFFECT for title */
+  .glitch {
+    position: relative;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+  }
+  .glitch::before {
+    color: var(--accent3);
+    animation: glitch1 4s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+  }
+  .glitch::after {
+    color: var(--accent2);
+    animation: glitch2 4s infinite;
+    clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+  }
+  @keyframes glitch1 {
+    0%, 85%, 100% { transform: none; opacity: 0; }
+    86% { transform: translate(-4px, -2px); opacity: 0.6; }
+    88% { transform: translate(4px, 2px); opacity: 0.4; }
+    90% { transform: none; opacity: 0; }
+  }
+  @keyframes glitch2 {
+    0%, 85%, 100% { transform: none; opacity: 0; }
+    87% { transform: translate(4px, 2px); opacity: 0.5; }
+    89% { transform: translate(-4px, -2px); opacity: 0.3; }
+    91% { transform: none; opacity: 0; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    #stats { grid-template-columns: repeat(2, 1fr); padding: 2rem 1.5rem; }
+    #about, #intervenants, #themes .themes-inner, #inscription { padding: 4rem 1.5rem; }
+    #planning { padding: 4rem 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; }
+    .about-visual { height: 200px; }
+    .speakers-grid { grid-template-columns: 1fr; }
+    .themes-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; padding: 2.5rem 1.5rem; }
+    .timeline::before { left: 80px; }
+    .timeline-dot { left: 73px; }
+    .timeline-item { grid-template-columns: 80px 1fr; gap: 1.5rem; }
+    .timeline-time { font-size: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Click<span>Safe</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">À propos</a></li>
+    <li><a href="#planning">Programme</a></li>
+    <li><a href="#intervenants">Intervenants</a></li>
+    <li><a href="#themes">Thèmes</a></li>
+    <li><a href="#inscription" class="nav-cta">S'inscrire</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div>
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Événement Cybersécurité · 21 Mai 2026
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line1 glitch" data-text="CLICK">CLICK</span>
+      <span class="line2">SAFE</span>
+    </h1>
+
+    <p class="hero-slogan">
+      <strong>« Un clic, zéro risque »</strong>
+    </p>
+
+    <p class="hero-date">21 MAI 2026 · Palais des Congrès · Paris</p>
+
+    <div class="hero-btns">
+      <a href="#inscription" class="btn-primary">Je m'inscris</a>
+      <a href="#planning" class="btn-secondary">Voir le programme →</a>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Découvrir</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stat-item">
+    <div class="stat-num" data-target="1200">0</div>
+    <div class="stat-label">Participants attendus</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="18">0</div>
+    <div class="stat-label">Intervenants experts</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="12">0</div>
+    <div class="stat-label">Ateliers pratiques</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="8">0</div>
+    <div class="stat-label">Heures de conférences</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text">
+      <span class="section-tag">À propos de l'événement</span>
+      <h2 class="section-title">La cybersécurité,<br>accessible à tous</h2>
+      <p>ClickSafe est la première journée nationale de <strong>sensibilisation à la sécurité numérique</strong>, pensée pour tous les profils : entreprises, particuliers, étudiants, élus et professionnels de santé.</p>
+      <p>Dans un monde où chaque clic peut exposer des données personnelles, des actifs professionnels ou des infrastructures critiques, <strong>ClickSafe donne les clés pour naviguer sans risque</strong>.</p>
+      <p>Conférences, ateliers, démonstrations en direct, hackathons éthiques… Une journée entière pour <strong>apprendre, comprendre et agir</strong> face aux cybermenaces du quotidien.</p>
+      <a href="#planning" class="btn-secondary" style="display:inline-block;margin-top:1.5rem;">Voir le programme complet</a>
+    </div>
+    <div class="about-visual">
+      <div class="orbit-ring ring1">
+        <div class="orbit-dot" style="top:-5px;left:50%;transform:translateX(-50%)"></div>
+      </div>
+      <div class="orbit-ring ring2">
+        <div class="orbit-dot orbit-dot2" style="bottom:-5px;left:50%;transform:translateX(-50%)"></div>
+      </div>
+      <div class="shield-container">
+        <svg class="shield-svg" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100 10 L185 45 L185 115 C185 165 145 200 100 220 C55 200 15 165 15 115 L15 45 Z" fill="rgba(0,229,255,0.06)" stroke="url(#sg)" stroke-width="2"/>
+          <path d="M100 30 L168 58 L168 115 C168 155 135 185 100 202 C65 185 32 155 32 115 L32 58 Z" fill="rgba(0,229,255,0.04)" stroke="rgba(0,229,255,0.2)" stroke-width="1"/>
+          <!-- checkmark -->
+          <path d="M65 115 L88 138 L138 88" stroke="url(#sg2)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="sg" x1="15" y1="10" x2="185" y2="220" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00e5ff"/>
+              <stop offset="100%" stop-color="#7b2fff"/>
+            </linearGradient>
+            <linearGradient id="sg2" x1="65" y1="88" x2="138" y2="138" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00e5ff"/>
+              <stop offset="100%" stop-color="#7b2fff"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANNING -->
+<section id="planning">
+  <div class="planning-header">
+    <span class="section-tag">Programme de la journée</span>
+    <h2 class="section-title">21 Mai 2026 — Agenda complet</h2>
+    <p style="color:var(--muted);max-width:600px;line-height:1.8;font-size:0.95rem;">Une journée structurée en quatre grands temps : accueil, conférences plénières, ateliers pratiques et clôture festive. Chaque créneau est conçu pour maximiser l'apprentissage et le networking.</p>
+  </div>
+
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <div class="timeline-time">08:30</div>
+      <div class="timeline-dot" style="background:#00e5ff;box-shadow:0 0 15px #00e5ff"></div>
+      <div class="timeline-card t-blue">
+        <div class="card-header">
+          <div class="card-icon icon-blue">🎟️</div>
+          <div class="card-title">Accueil & Enregistrement</div>
+        </div>
+        <div class="card-desc">Ouverture des portes, remise des badges et kits participants, café de bienvenue. Installation dans l'espace networking. Découverte des stands partenaires.</div>
+        <span class="card-tag tag-blue">Accueil</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">09:15</div>
+      <div class="timeline-dot" style="background:#7b2fff;box-shadow:0 0 15px #7b2fff"></div>
+      <div class="timeline-card t-purple">
+        <div class="card-header">
+          <div class="card-icon icon-purple">🎤</div>
+          <div class="card-title">Cérémonie d'ouverture</div>
+        </div>
+        <div class="card-desc">Discours inaugural du directeur de ClickSafe. Présentation du programme et des enjeux 2026 de la cybersécurité. Projection d'une vidéo-choc sur les cyberattaques récentes en France.</div>
+        <span class="card-tag tag-purple">Plénière</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">09:45</div>
+      <div class="timeline-dot" style="background:#ff3c6e;box-shadow:0 0 15px #ff3c6e"></div>
+      <div class="timeline-card t-pink">
+        <div class="card-header">
+          <div class="card-icon icon-pink">🔐</div>
+          <div class="card-title">Conférence : L'état de la menace en 2026</div>
+        </div>
+        <div class="card-desc">Panorama des cyberattaques mondiales : ransomwares, phishing IA, deepfakes malveillants et attaques sur les infrastructures critiques. Analyse des tendances et vecteurs d'attaque émergents.</div>
+        <span class="card-tag tag-pink">Conférence</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">10:30</div>
+      <div class="timeline-dot" style="background:#00e6a0;box-shadow:0 0 15px #00e6a0"></div>
+      <div class="timeline-card t-green">
+        <div class="card-header">
+          <div class="card-icon icon-green">🧪</div>
+          <div class="card-title">Atelier : Phishing — Reconnais l'arnaque !</div>
+        </div>
+        <div class="card-desc">Simulation interactive : les participants reçoivent de vrais e-mails frauduleux et doivent identifier les signaux d'alerte. Scoring en temps réel. Débriefing par un expert.</div>
+        <span class="card-tag tag-green">Atelier pratique</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">11:15</div>
+      <div class="timeline-dot" style="background:#00e5ff;box-shadow:0 0 15px #00e5ff"></div>
+      <div class="timeline-card t-blue">
+        <div class="card-header">
+          <div class="card-icon icon-blue">🤖</div>
+          <div class="card-title">Conférence : IA & Cybersécurité — alliée ou ennemie ?</div>
+        </div>
+        <div class="card-desc">L'intelligence artificielle au service des attaquants comme des défenseurs. Démonstration live d'un outil IA de génération de faux documents d'identité et de contre-mesures détection.</div>
+        <span class="card-tag tag-blue">Conférence</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">12:30</div>
+      <div class="timeline-dot" style="background:#7b2fff;box-shadow:0 0 15px #7b2fff"></div>
+      <div class="timeline-card t-purple">
+        <div class="card-header">
+          <div class="card-icon icon-purple">🍽️</div>
+          <div class="card-title">Déjeuner & Networking</div>
+        </div>
+        <div class="card-desc">Pause déjeuner dans l'espace networking du Palais des Congrès. Tables thématiques animées par des experts. Speed networking pour rencontrer autres professionnels et intervenants.</div>
+        <span class="card-tag tag-purple">Networking</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">14:00</div>
+      <div class="timeline-dot" style="background:#ff3c6e;box-shadow:0 0 15px #ff3c6e"></div>
+      <div class="timeline-card t-pink">
+        <div class="card-header">
+          <div class="card-icon icon-pink">🛡️</div>
+          <div class="card-title">Atelier : Protégez votre entreprise en 10 gestes</div>
+        </div>
+        <div class="card-desc">Session hands-on pour les PME et TPE. Mise en place d'une politique de mots de passe, activation de l'authentification double facteur, sauvegarde 3-2-1. Démonstration sur postes réels.</div>
+        <span class="card-tag tag-pink">Atelier pratique</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">14:00</div>
+      <div class="timeline-dot" style="background:#00e6a0;box-shadow:0 0 15px #00e6a0"></div>
+      <div class="timeline-card t-green">
+        <div class="card-header">
+          <div class="card-icon icon-green">📱</div>
+          <div class="card-title">Atelier : Sécurité mobile & réseaux sociaux</div>
+        </div>
+        <div class="card-desc">Session dédiée aux particuliers et jeunes : paramètres de confidentialité sur iOS/Android, détection de spywares, bonne hygiène sur TikTok, Instagram, WhatsApp. En parallèle du précédent.</div>
+        <span class="card-tag tag-green">Atelier pratique</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">15:30</div>
+      <div class="timeline-dot" style="background:#00e5ff;box-shadow:0 0 15px #00e5ff"></div>
+      <div class="timeline-card t-blue">
+        <div class="card-header">
+          <div class="card-icon icon-blue">⚡</div>
+          <div class="card-title">Cyber Escape Room — Challenge équipes</div>
+        </div>
+        <div class="card-desc">Quatre équipes de 8 personnes affrontent une simulation d'incident de sécurité en temps réel. Objectif : identifier l'attaque, contenir la brèche, communiquer la crise. Les gagnants remportent des prix.</div>
+        <span class="card-tag tag-blue">Challenge</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">16:30</div>
+      <div class="timeline-dot" style="background:#7b2fff;box-shadow:0 0 15px #7b2fff"></div>
+      <div class="timeline-card t-purple">
+        <div class="card-header">
+          <div class="card-icon icon-purple">⚖️</div>
+          <div class="card-title">Table ronde : Cadre légal & RGPD — ce qui a changé</div>
+        </div>
+        <div class="card-desc">Avocats, DPO et représentants de la CNIL décryptent les nouvelles obligations légales, les sanctions 2025-2026, et répondent aux questions du public. Questions-réponses en direct.</div>
+        <span class="card-tag tag-purple">Table ronde</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">17:30</div>
+      <div class="timeline-dot" style="background:#ff3c6e;box-shadow:0 0 15px #ff3c6e"></div>
+      <div class="timeline-card t-pink">
+        <div class="card-header">
+          <div class="card-icon icon-pink">🎯</div>
+          <div class="card-title">Conférence de clôture : Vers une culture cyber</div>
+        </div>
+        <div class="card-desc">Synthèse de la journée et vision prospective. Comment ancrer les bons réflexes durablement ? Présentation du label « ClickSafe Certified » pour les organisations engagées.</div>
+        <span class="card-tag tag-pink">Plénière</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-time">18:15</div>
+      <div class="timeline-dot" style="background:#00e6a0;box-shadow:0 0 15px #00e6a0"></div>
+      <div class="timeline-card t-green">
+        <div class="card-header">
+          <div class="card-icon icon-green">🥂</div>
+          <div class="card-title">Cocktail de clôture & Remise des prix</div>
+        </div>
+        <div class="card-desc">Cérémonie de remise des prix du Cyber Escape Room. Cocktail networking jusqu'à 20h. Signature d'ouvrages par les intervenants. Résultats du quiz ClickSafe du jour et tirage au sort parmi les participants.</div>
+        <span class="card-tag tag-green">Clôture</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- INTERVENANTS -->
+<section id="intervenants">
+  <span class="section-tag">Les intervenants</span>
+  <h2 class="section-title">Experts & Conférenciers</h2>
+  <p style="color:var(--muted);max-width:600px;line-height:1.8;margin-top:0.5rem;">Des professionnels reconnus de la cybersécurité, du droit numérique et de l'IA réunis pour une journée exceptionnelle.</p>
+
+  <div class="speakers-grid">
+    <div class="speaker-card">
+      <div class="speaker-avatar" style="background:linear-gradient(135deg,#00e5ff,#7b2fff)">SL</div>
+      <div class="speaker-name">Sophie Laurent</div>
+      <div class="speaker-role">Directrice Cybersécurité</div>
+      <div class="speaker-org">ANSSI — Agence Nationale de la Sécurité des SI</div>
+    </div>
+    <div class="speaker-card">
+      <div class="speaker-avatar" style="background:linear-gradient(135deg,#7b2fff,#ff3c6e)">MK</div>
+      <div class="speaker-name">Mehdi Karim</div>
+      <div class="speaker-role">Chercheur en IA & Sécurité</div>
+      <div class="speaker-org">INRIA Paris</div>
+    </div>
+    <div class="speaker-card">
+      <div class="speaker-avatar" style="background:linear-gradient(135deg,#ff3c6e,#00e5ff)">CB</div>
+      <div class="speaker-name">Claire Bernard</div>
+      <div class="speaker-role">Avocate spécialisée RGPD</div>
+      <div class="speaker-org">Cabinet Bernard & Associés</div>
+    </div>
+    <div class="speaker-card">
+      <div class="speaker-avatar" style="background:linear-gradient(135deg,#00e6a0,#00e5ff)">TR</div>
+      <div class="speaker-name">Thomas Roux</div>
+      <div class="speaker-role">Expert Forensique & Pentesting</div>
+      <div class="speaker-org">SecureHive Consulting</div>
+    </div>
+    <div class="speaker-card">
+      <div class="speaker-avatar" style="background:linear-gradient(135deg,#00e5ff,#00e6a0)">AN</div>
+      <div class="speaker-name">Amina Nouar</div>
+      <div class="speaker-role">DPO & Responsable Conformité</div>
+      <div class="speaker-org">BNP Paribas Digital</div>
+    </div>
+    <div class="speaker-card">
+      <div class="speaker-avatar" style="background:linear-gradient(135deg,#7b2fff,#00e5ff)">JD</div>
+      <div class="speaker-name">Jean-Pierre Dupuis</div>
+      <div class="speaker-role">RSSI & Expert Gouvernance</div>
+      <div class="speaker-org">Ministère de l'Intérieur</div>
+    </div>
+  </div>
+</section>
+
+<!-- THEMES -->
+<section id="themes">
+  <div class="themes-inner">
+    <span class="section-tag">Thématiques</span>
+    <h2 class="section-title">Les grands sujets<br>de ClickSafe 2026</h2>
+
+    <div class="themes-grid">
+      <div class="theme-card">
+        <div class="theme-num" style="color:var(--accent)">01</div>
+        <div>
+          <div class="theme-title">🎣 Phishing & Ingénierie sociale</div>
+          <div class="theme-desc">Les nouvelles techniques de manipulation psychologique, les faux sites ultra-réalistes générés par IA, et les méthodes pour ne plus jamais se faire piéger.</div>
+        </div>
+      </div>
+      <div class="theme-card">
+        <div class="theme-num" style="color:var(--accent2)">02</div>
+        <div>
+          <div class="theme-title">🤖 Intelligence Artificielle & Deepfakes</div>
+          <div class="theme-desc">Comment l'IA est utilisée pour créer de faux contenus convaincants, usurper des identités et contourner les systèmes de sécurité classiques.</div>
+        </div>
+      </div>
+      <div class="theme-card">
+        <div class="theme-num" style="color:var(--accent3)">03</div>
+        <div>
+          <div class="theme-title">🔒 Ransomwares & Rançonnage</div>
+          <div class="theme-desc">Anatomie d'une attaque ransomware, impacts sur les entreprises françaises en 2025, procédures de réponse à incident et stratégies de résilience.</div>
+        </div>
+      </div>
+      <div class="theme-card">
+        <div class="theme-num" style="color:#00e6a0">04</div>
+        <div>
+          <div class="theme-title">📱 Sécurité du quotidien numérique</div>
+          <div class="theme-desc">Mots de passe, double authentification, mises à jour, Wi-Fi publics, achats en ligne : les 10 réflexes indispensables pour chaque citoyen numérique.</div>
+        </div>
+      </div>
+      <div class="theme-card">
+        <div class="theme-num" style="color:var(--accent)">05</div>
+        <div>
+          <div class="theme-title">⚖️ RGPD & Droits numériques</div>
+          <div class="theme-desc">Vos droits face aux entreprises qui collectent vos données, les recours possibles, les obligations des organisations et les sanctions en cas de non-respect.</div>
+        </div>
+      </div>
+      <div class="theme-card">
+        <div class="theme-num" style="color:var(--accent2)">06</div>
+        <div>
+          <div class="theme-title">🏭 Infrastructures Critiques & OT</div>
+          <div class="theme-desc">Protection des systèmes industriels, hôpitaux, réseaux énergétiques et administrations publiques face à des attaques étatiques et criminelles de plus en plus sophistiquées.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSCRIPTION -->
+<section id="inscription">
+  <span class="section-tag">Rejoindre l'événement</span>
+  <h2 class="section-title">Réservez votre place</h2>
+  <p style="color:var(--muted);max-width:500px;margin:1rem auto 0;line-height:1.8;">Places limitées à 1 200 participants. L'inscription est gratuite pour les étudiants et les associations.</p>
+
+  <div class="form-wrapper">
+    <div class="form-group">
+      <label class="form-label">Prénom & Nom</label>
+      <input type="text" class="form-input" placeholder="Jean Dupont">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Adresse e-mail</label>
+      <input type="email" class="form-input" placeholder="jean@exemple.fr">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Profil</label>
+      <select class="form-select">
+        <option value="">Sélectionnez votre profil</option>
+        <option>Entreprise / PME</option>
+        <option>Grand compte / ETI</option>
+        <option>Secteur public / Administration</option>
+        <option>Étudiant(e)</option>
+        <option>Indépendant / Consultant</option>
+        <option>Particulier</option>
+        <option>Journaliste / Média</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Session d'atelier préférée</label>
+      <select class="form-select">
+        <option value="">Choisir un atelier</option>
+        <option>Atelier Phishing — Reconnais l'arnaque !</option>
+        <option>Atelier Sécurité entreprise — 10 gestes clés</option>
+        <option>Atelier Sécurité mobile & réseaux sociaux</option>
+        <option>Cyber Escape Room (équipe)</option>
+      </select>
+    </div>
+    <button class="form-submit" onclick="this.textContent='✅ Inscription confirmée !';this.style.background='linear-gradient(135deg,#00e6a0,#00e5ff)'">
+      Confirmer mon inscription →
+    </button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Click<span>Safe</span></div>
+  <p class="footer-copy">© 2026 ClickSafe — Un clic, zéro risque · Palais des Congrès, Paris</p>
+  <ul class="footer-links">
+    <li><a href="#">Contact</a></li>
+    <li><a href="#">Partenaires</a></li>
+    <li><a href="#">Presse</a></li>
+    <li><a href="#">Mentions légales</a></li>
+  </ul>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+  });
+
+  function animRing() {
+    rx += (mx - rx - 18) * 0.12;
+    ry += (my - ry - 18) * 0.12;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('a, button, .timeline-card, .speaker-card, .theme-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform += ' scale(1.8)';
+      ring.style.width = '52px'; ring.style.height = '52px';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.width = '36px'; ring.style.height = '36px';
+    });
+  });
+
+  // Intersection observer for animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), entry.target.dataset.delay || 0);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.stat-item, .timeline-item, .speaker-card, .theme-card').forEach((el, i) => {
+    el.dataset.delay = (i % 4) * 100;
+    observer.observe(el);
+  });
+
+  // Counter animation
+  const counterObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const nums = entry.target.querySelectorAll('.stat-num');
+        nums.forEach(el => {
+          const target = parseInt(el.dataset.target);
+          let current = 0;
+          const step = target / 60;
+          const timer = setInterval(() => {
+            current += step;
+            if (current >= target) { current = target; clearInterval(timer); }
+            el.textContent = Math.floor(current) + (target >= 1000 ? '+' : '');
+          }, 25);
+        });
+        counterObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  counterObserver.observe(document.getElementById('stats'));
+
+  // Typing effect for slogan
+  const slogan = document.querySelector('.hero-slogan strong');
+  const text = slogan.textContent;
+  slogan.textContent = '';
+  let si = 0;
+  setTimeout(() => {
+    const typeTimer = setInterval(() => {
+      slogan.textContent += text[si++];
+      if (si >= text.length) clearInterval(typeTimer);
+    }, 45);
+  }, 1200);
+</script>
+</body>
+</html>
